@@ -9,6 +9,12 @@
 <meta property="og:title" content="医療費控除どっちが得｜セルフメディケーション税制と比べる｜小さな道具">
 <meta property="og:description" content="医療費・対象の薬の代金・所得を入れると、通常の医療費控除とセルフメディケーション税制の控除額と、税金が減る額の目安を並べて出す無料の道具。入れた数字はどこにも送りません。">
 <meta property="og:url" content="https://cart231-ffly-b.github.io/dougu/iryohi/">
+<!-- og:begin -->
+<meta property="og:image" content="https://cart231-ffly-b.github.io/dougu/iryohi/og.png">
+<meta property="og:site_name" content="小さな道具">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "name": "医療費控除どっちが得", "description": "医療費・対象の薬の代金・所得を入れると、通常の医療費控除とセルフメディケーション税制の控除額と、税金が減る額の目安を並べて出す無料の道具。入れた数字はどこにも送りません。", "url": "https://cart231-ffly-b.github.io/dougu/iryohi/", "inLanguage": "ja", "image": "https://cart231-ffly-b.github.io/dougu/iryohi/og.png", "@type": "WebApplication", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "isPartOf": {"@type": "WebSite", "name": "小さな道具", "url": "https://cart231-ffly-b.github.io/dougu/"}}</script>
+<!-- og:end -->
 <title>医療費控除どっちが得｜セルフメディケーション税制と比べる｜小さな道具</title>
 <style>
 :root {
@@ -161,6 +167,11 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
   // 万円の欄: 「400」「400万」は万円、「5000円」は円、単位なしで1万以上は円
   var man = function (s) { var p = parse(s); if (!p) return null; return p.u === "円" || (!p.u && p.v >= 10000) ? Math.floor(p.v) : Math.round(p.v * 10000); };
 
+  // 令和8年分の基礎控除（国税庁 No.1199「令和8年4月1日現在法令等」。合計所得金額で決まる）
+  function kisoR8(total) {
+    return total <= 4890000 ? 1040000 : total <= 6550000 ? 670000 : total <= 23500000 ? 620000
+      : total <= 24000000 ? 480000 : total <= 24500000 ? 320000 : total <= 25000000 ? 160000 : 0;
+  }
   // 令和8年分の給与所得（国税庁 No.1410。660万円未満は本来、表で求める）
   function salaryIncome(g) {
     var d = g <= 2200000 ? Math.min(g, 740000) : g <= 3600000 ? g * 0.3 + 80000 : g <= 6600000 ? g * 0.2 + 440000 : g <= 8500000 ? g * 0.1 + 1100000 : 1950000;
@@ -176,9 +187,9 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
     var total = $("incKind").value === "gross" ? salaryIncome(v) : v;
     var rate;
     if ($("rate").value === "auto") {
-      // 目安: 給与所得から 基礎控除 104万円（令和8年分、所得489万円以下）と社会保険料（年収の15%）を引いた課税所得で税率を決める
+      // 目安: 給与所得から 基礎控除（令和8年分、国税庁 No.1199 の表）と社会保険料（年収の15%）を引いた課税所得で税率を決める
       var gross = $("incKind").value === "gross" ? v : null;
-      var taxable = total - (total <= 4890000 ? 1040000 : 620000) - (gross ? gross * 0.15 : 0);
+      var taxable = total - kisoR8(total) - (gross ? gross * 0.15 : 0);
       rate = I.rateOf(taxable);
     } else rate = parseFloat($("rate").value);
     var r = I.compare({ totalIncome: total, rate: rate, medical: vals[0], covered: vals[1], otc: vals[2], otcInNormal: $("otcInNormal").checked, checkup: $("checkup").checked });
