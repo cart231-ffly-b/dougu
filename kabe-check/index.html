@@ -48,6 +48,7 @@ input:focus-visible, select:focus-visible { outline: 3px solid color-mix(in srgb
 .wall > * { min-width: 0; }
 .wall .at { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .wall.crossed .at, .wall.crossed .what { color: var(--bad); }
+.wall.moot .at, .wall.moot .what b { color: var(--sub); text-decoration: line-through; }
 .wall.next { background: var(--warn-bg); border-radius: 8px; padding: 8px 6px; }
 .wall .what b { display: block; }
 .bar { position: relative; height: 34px; margin: 18px 0 30px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
@@ -64,7 +65,7 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
 <body>
 <main>
   <h1>年収の壁チェッカー</h1>
-  <p class="lead">パート・アルバイトの<b>令和8年（2026年1〜12月）の給与</b>で、「いくらを越えると何が変わるか」を一度に出します。今年は税の壁が大きく動きました（配偶者・扶養は 123万円→<b>136万円</b>、所得税は 160万円→<b>178万円</b>）。社会保険は 2026年10月から、年収ではなく<b>働く時間</b>で決まるようになりました。ネットにはつながず、入れた数字は外に送りません。</p>
+  <p class="lead">パート・アルバイトの<b>令和8年（2026年1〜12月）の給与</b>で、「いくらを越えると何が変わるか」を一度に出します。今年は税の壁が大きく動きました（配偶者・扶養は 123万円→<b>136万円</b>、所得税は 160万円→<b>178万円</b>）。社会保険は 2026年10月から、年収ではなく<b>働き方</b>（週の時間・日数・勤め先の人数など）で決まるようになりました。ネットにはつながず、入れた数字は外に送りません。</p>
 
   <section class="panel">
     <h2>あなたのこと</h2>
@@ -84,9 +85,10 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
     </div></fieldset>
     <fieldset><legend>勤め先の社会保険（分かれば）</legend><div class="row">
       <label>週の所定労働時間 <input type="text" class="num" id="hours" inputmode="decimal" placeholder="例 20"> 時間</label>
+      <label>正社員と比べて <select id="full"><option value="">分からない</option><option value="1">時間も日数も4分の3以上</option><option value="0">どちらかが4分の3未満</option></select></label>
       <label>勤め先の人数 <select id="company"><option value="">分からない</option><option value="51">51人以上</option><option value="50">50人以下</option></select></label>
       <label><input type="checkbox" id="student"> 学生（昼間）</label>
-    </div><p class="small">人数は、厚生年金に入っている人の数です。分からなければ勤め先に聞いてください。</p></fieldset>
+    </div><p class="small">「4分の3以上」は、週の所定労働時間と月の所定労働日数が、どちらも同じ職場で同じような仕事をする正社員の4分の3以上のこと（正社員が週40時間・月20日なら、週30時間以上かつ月15日以上）。人数は、会社全体（同じ法人のすべての事業所）で厚生年金に入っている人の数で、短時間労働者は数えません。分からなければ勤め先に聞いてください。</p></fieldset>
   </section>
 
   <section class="panel">
@@ -115,15 +117,15 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
   </section>
 
   <footer>
-    出典: 国税庁 タックスアンサー No.1199（基礎控除）・No.1410（給与所得控除）・No.1191（配偶者控除）・No.1195（配偶者特別控除）・No.1180（扶養控除）・No.1177（特定親族特別控除）、財務省「令和8年度税制改正の大綱」、総務省「個人住民税の基礎控除等について」（令和8年5月29日）、日本年金機構「2026（令和8）年10月に社会保険の短時間労働者に係る賃金要件が撤廃されました」、厚生労働省通知（令和7年10月1日 保保発1001第3号）。<br>
+    出典: 国税庁 タックスアンサー No.1199（基礎控除）・No.1410（給与所得控除）・No.1191（配偶者控除）・No.1195（配偶者特別控除）・No.1180（扶養控除）・No.1177（特定親族特別控除）、財務省「令和8年度税制改正の大綱」、総務省「個人住民税の基礎控除等について」（令和8年5月29日）、日本年金機構「2026（令和8）年10月に社会保険の短時間労働者に係る賃金要件が撤廃されました」・「短時間労働者に対する健康保険・厚生年金保険の適用の拡大」（更新日 2026年10月1日）・よくある質問「私は、パートタイマーとして勤務しています。社会保険に加入する義務はありますか。」（更新日 2026年10月1日）、厚生労働省通知（令和7年10月1日 保保発1001第3号）。<br>
     この道具の前提: 給与だけの収入。配偶者の控除額は、夫・妻の所得が900万円以下のとき。住民税は市区町村で違います。手取りの額は計算していません。迷ったら勤め先・税務署・お住まいの市区町村・健康保険の窓口へ。
   </footer>
   <pre id="selftest"></pre>
 </main>
 <script>
 // 年収の壁チェッカー（令和8年分・令和9年分の給与。給与だけの収入）。
-// 数字の出典は保管庫 00_Inbox「年収の壁 原典まとめ 2026-10-22」（国税庁 No.1199/1410/1191/1195/1180/1177、
-// 財務省 令和8年度税制改正の大綱、総務省 資料3、日本年金機構、厚労省通知）。README に表で写してある。
+// 数字の出典（国税庁 No.1199/1410/1191/1195/1180/1177、財務省 令和8年度税制改正の大綱、総務省 資料3、
+// 日本年金機構、厚労省通知）は README に表で写してある。
 (function (root) {
   "use strict";
   var MAN = 10000;
@@ -194,22 +196,39 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
       // 社会保険の被扶養者は「未満」。ほかの壁は「以下」
       var hi = p.age === "6069" || p.age === "70" ? 180 : p.age === "1922" && p.who === "child" ? 150 : 130;
       // 社会保険の扶養は、交通費（通勤手当）も含めた年収で見る（厚労省通知: 賃金は諸手当及び賞与を含む）
-      list.push({ id: "hifuyo", at: hi * MAN, lessThan: true, withCommute: true, over: "健康保険の扶養から外れ、自分で国民健康保険・国民年金に入る", note: "交通費・手当・賞与も含めた見込みの年収で判定（令和8年4月からは労働契約の賃金で判定）。" + (hi === 150 ? "19〜22歳は150万円（配偶者は除く）。" : hi === 180 ? "60歳以上・障害のある人は180万円。" : "") + "勤め先の社会保険に入る働き方（週20時間以上・51人以上・学生でない）なら、年収に関係なく扶養から外れます", src: "日本年金機構・厚労省通知（令和7年10月1日 保保発1001第3号）" });
+      list.push({ id: "hifuyo", at: hi * MAN, lessThan: true, withCommute: true, over: "健康保険の扶養から外れ、自分で国民健康保険・国民年金に入る", note: "交通費・手当・賞与も含めた見込みの年収で判定（令和8年4月からは労働契約の賃金で判定）。" + (hi === 150 ? "19〜22歳は150万円（配偶者は除く）。" : hi === 180 ? "60歳以上・障害のある人は180万円。" : "") + "勤め先の社会保険に入る働き方（時間と日数がどちらも正社員の4分の3以上、または週20時間以上・51人以上・学生でない）なら、年収に関係なく扶養から外れます", src: "日本年金機構・厚労省通知（令和7年10月1日 保保発1001第3号）" });
     }
     list.sort(function (a, b) { return a.at - b.at; });
     return list;
+  }
+
+  // 勤め先の社会保険の加入（年収ではなく働き方で決まる）。日本年金機構の2ページ（どちらも更新日 2026年10月1日）:
+  //  FAQ「私は、パートタイマーとして勤務しています。社会保険に加入する義務はありますか。」
+  //    1週の所定労働時間と1月の所定労働日数が、どちらも一般社員の4分の3以上なら被保険者（例: 40時間・20日 → 30時間以上・15日以上）
+  //  「短時間労働者に対する健康保険・厚生年金保険の適用の拡大」
+  //    4分の3未満の人のうち、週20時間以上・学生でない・特定適用事業所（被保険者51人以上）なら短時間労働者として加入
+  //    → 51人以上と学生の条件は 4分の3未満の人だけのもの。2026-10-01 に賃金要件（月8.8万円）は撤廃
+  //    （例外: 最低賃金の減額の特例許可を受けていて所定内賃金が月8.8万円未満の短時間労働者＝特定減額特例対象者は、原則入らず申し出で入れる）
+  // full: true（時間も日数も4分の3以上）| false（どちらかが4分の3未満）| null（分からない）
+  function insurance(p) {
+    var full = p.full === true ? true : p.full === false ? false : null;
+    if (full) return { join: true, basis: "full", reason: "週の所定労働時間と月の所定労働日数が、どちらも正社員の4分の3以上。51人以上という人数の条件や、学生かどうかは関係ない" };
+    var h = p.hours, c = p.company;
+    // 片方が分からなくても、短時間労働者の条件から外れると決まるなら判定する
+    var no = h != null && h < 20 ? "週の所定労働時間が20時間未満" : p.student ? "学生" :
+      c != null && c < 51 ? "勤め先の人数が50人以下（国・地方公共団体の事業所と、任意特定適用事業所は50人以下でも対象。令和9年10月からは36人以上の企業も対象）" : null;
+    // 4分の3以上かどうか分からないまま「入らない」と決め打ちしない（週30時間で50人以下・学生でも、正社員が週40時間・月20日なら入る）。
+    // 週20時間未満は、正社員の4分の3以上になることがまず無いので決め打ちする
+    if (no) return { join: false, basis: "short", reason: no, unsure: full === null && !(h != null && h < 20) };
+    if (h == null || c == null) return null;
+    return { join: true, basis: "short", reason: "週20時間以上・学生でない・勤め先が51人以上", unsure: false };
   }
 
   // 年収 gross（円）を入れたときの判定
   function check(p) {
     var gross = Math.floor(p.gross);
     var commute = p.commute > 0 ? Math.floor(p.commute) : 0; // 交通費（通勤手当）の年額。税の壁には入れない（非課税の範囲として扱う）
-    // 社会保険の加入（年収ではなく働き方で決まる）。2026-10-01 に賃金要件（月8.8万円）は撤廃
-    var ins = null;
-    if (p.hours != null && p.company != null) {
-      var join = p.hours >= 20 && !p.student && p.company >= 51;
-      ins = { join: join, reason: p.hours < 20 ? "週の所定労働時間が20時間未満" : p.student ? "学生（昼間の学生は原則入らない）" : p.company < 51 ? "勤め先の人数が50人以下（令和9年10月からは36人以上の企業も対象）" : "週20時間以上・学生でない・勤め先が51人以上" };
-    }
+    var ins = insurance(p);
     var insured = !!(ins && ins.join);
     var ws = walls(p).map(function (w) {
       var g = w.withCommute ? gross + commute : gross;
@@ -217,16 +236,19 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
       var crossed = w.lessThan ? g >= w.at : g > w.at;
       var room = w.lessThan ? w.at - 1 - g : w.at - g; // あと何円まで越えない
       // 勤め先の社会保険に入る人は、年収に関係なく扶養から外れるので、この壁は当てはまらない
-      return Object.assign({}, w, { crossed: crossed, room: room, judged: g, moot: w.id === "hifuyo" && insured });
+      // 入るか決まっていない（4分の3以上か分からない）ときは、当てはまらないかもしれない印を付ける
+      return Object.assign({}, w, { crossed: crossed, room: room, judged: g, moot: w.id === "hifuyo" && insured, maybeMoot: w.id === "hifuyo" && !!(ins && ins.unsure) });
     });
     // 次の壁は「あと何円で越えるか」が一番小さいもの（11-05 点検: 交通費を足す壁があると額面の順と食い違う）
     var next = ws.filter(function (w) { return !w.crossed && !w.moot; })
       .reduce(function (a, w) { return a === null || w.room < a.room ? w : a; }, null);
+    // 越えた壁の数・赤表示には、当てはまらない（moot）壁を入れない
+    var crossedWalls = ws.filter(function (w) { return w.crossed && !w.moot; });
     var dedu = p.who === "spouse" ? spouseDeduction(gross, p.age === "70") : p.who === "child" ? dependentDeduction(gross, p.age) : null;
-    return { gross: gross, income: salaryIncome(gross), walls: ws, next: next, insurance: ins, familyDeduction: dedu };
+    return { gross: gross, income: salaryIncome(gross), walls: ws, crossedWalls: crossedWalls, next: next, insurance: ins, familyDeduction: dedu };
   }
 
-  var api = { salaryIncome: salaryIncome, spouseDeduction: spouseDeduction, dependentDeduction: dependentDeduction, walls: walls, check: check, MAN: MAN };
+  var api = { salaryIncome: salaryIncome, spouseDeduction: spouseDeduction, dependentDeduction: dependentDeduction, walls: walls, insurance: insurance, check: check, MAN: MAN };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kabe = api;
 })(this);
@@ -245,12 +267,12 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
   // 「円」「万」が書いてあればそれに従う（11-05 点検: 「5000円」が 5000万円になっていた）
   function readGross(s) {
     s = String(s || "").normalize("NFKC").replace(/[,\s]/g, "");
-    var m = s.match(/^(\d+(?:\.\d+)?)(万円?|円)?$/);
+    // 桁数に上限（12桁＝1兆円未満）。長すぎる数字は読まない
+    var m = s.match(/^(\d{1,12}(?:\.\d{1,6})?)(万円?|円)?$/);
     if (!m) return null;
     var v = parseFloat(m[1]);
-    if (m[2] === "円") return Math.floor(v);
-    if (m[2]) return Math.round(v * M);
-    return v >= 10000 ? Math.floor(v) : Math.round(v * M);
+    var yen = m[2] === "円" ? Math.floor(v) : m[2] ? Math.round(v * M) : v >= 10000 ? Math.floor(v) : Math.round(v * M);
+    return yen > 999999999999 ? null : yen; // 「999999999999万」のような桁あふれも読まない
   }
 
   function stop(msg) {
@@ -268,12 +290,13 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
     var commuteText = String($("commute").value).trim();
     var commute = commuteText ? readGross(commuteText) : 0;
     if (commute == null) return stop("交通費が読めません。「10」（万円）か「100000」（円）で入れてください。空なら交通費なしとして見ます。");
-    if (hoursText && !/^\d+(\.\d+)?$/.test(hoursText)) return stop("週の労働時間が読めません。「20」や「19.5」のように数字で入れてください。");
+    if (hoursText && !(/^\d{1,3}(\.\d{1,2})?$/.test(hoursText) && parseFloat(hoursText) <= 168)) return stop("週の労働時間が読めません。「20」や「19.5」のように数字で入れてください（1週間は168時間まで）。");
     var hours = hoursText ? parseFloat(hoursText) : null;
-    var r = K.check({ gross: gross, commute: commute, who: who, age: age, hours: hours, company: comp ? +comp : null, student: $("student").checked });
+    var fullV = $("full").value;
+    var r = K.check({ gross: gross, commute: commute, who: who, age: age, hours: hours, full: fullV === "1" ? true : fullV === "0" ? false : null, company: comp ? +comp : null, student: $("student").checked });
     var insured = r.insurance && r.insurance.join;
 
-    var crossed = r.walls.filter(function (w) { return w.crossed; });
+    var crossed = r.crossedWalls; // 当てはまらない壁（moot）は数えない
     // 読んだ金額を先に見せる（11-05 試用係: 「130000」を130万円のつもりで入れた人が、13万円と読まれたことに気づけない）
     var s = '<div class="small" id="readas">年収 ' + man(gross) + "（" + yenS(gross) + "）" + (commute ? "・交通費 " + man(commute) : "") + " として見ています。</div>";
     if (r.next) s += '<div class="note warn">次の壁は <b>' + man(r.next.at) + (r.next.lessThan ? "（未満）" : "") + "</b>: " + r.next.over + "。あと <b>" + yenS(r.next.room) + "</b> までなら越えません。</div>";
@@ -283,14 +306,17 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
 
     // 帯グラフ（0〜220万円）
     var max = 220 * M, bar = '<div class="me" style="width:' + Math.min(100, gross / max * 100) + '%"></div>';
-    r.walls.forEach(function (w) { bar += '<div class="mark" style="left:' + (w.at / max * 100) + '%"><span>' + Math.round(w.at / M) + "</span></div>"; });
+    r.walls.forEach(function (w) { if (w.moot) return; bar += '<div class="mark" style="left:' + (w.at / max * 100) + '%"><span>' + Math.round(w.at / M) + "</span></div>"; });
     $("bar").innerHTML = bar;
 
     $("walls").innerHTML = r.walls.map(function (w) {
-      var cls = "wall" + (w.crossed ? " crossed" : "") + (r.next && r.next.id === w.id ? " next" : "");
+      var counted = w.crossed && !w.moot;
+      var cls = "wall" + (counted ? " crossed" : "") + (w.moot ? " moot" : "") + (r.next && r.next.id === w.id ? " next" : "");
       var muted = w.moot ? '<span class="small">（あなたは勤め先の社会保険に入るので、年収に関係なく扶養から外れます。この壁は当てはまりません）</span>' :
         w.id === "hifuyo" && commute ? '<span class="small">（交通費を足した ' + man(w.judged) + " で判定）</span>" : "";
-      return '<div class="' + cls + '"><div class="at">' + man(w.at) + (w.lessThan ? "<br><span class=\"small\">未満まで</span>" : "<br><span class=\"small\">まで</span>") + '</div><div class="what"><b>' + (w.crossed ? "越えている: " : "") + w.over + "</b>" + muted + (w.note ? '<span class="small">' + w.note + "</span><br>" : "") + '<span class="small">出典: ' + w.src + "</span></div></div>";
+      if (w.maybeMoot) muted += '<span class="small">（時間と日数がどちらも正社員の4分の3以上なら、勤め先の社会保険に入るので、この壁は当てはまりません）</span>';
+      if (muted) muted += "<br>";
+      return '<div class="' + cls + '"><div class="at">' + man(w.at) + (w.lessThan ? "<br><span class=\"small\">未満まで</span>" : "<br><span class=\"small\">まで</span>") + '</div><div class="what"><b>' + (counted ? "越えている: " : "") + w.over + "</b>" + muted + (w.note ? '<span class="small">' + w.note + "</span><br>" : "") + '<span class="small">出典: ' + w.src + "</span></div></div>";
     }).join("");
 
     var f = r.familyDeduction, fh = "";
@@ -301,8 +327,12 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
     $("family").innerHTML = fh;
 
     var ih = "";
-    if (r.insurance) ih = '<div class="note ' + (insured ? "warn" : "ok") + '">勤め先の社会保険（健康保険・厚生年金）: <b>' + (insured ? "入る" : "入らない") + "</b>（" + r.insurance.reason + "）。" + (insured ? "年収がいくらでも入ります（2026年10月から月8.8万円の条件はありません）。保険料が引かれる分、手取りは減りますが、将来の年金が増えます。" : "") + "</div>";
-    else ih = '<div class="note warn">週の時間と勤め先の人数を入れると、勤め先の社会保険に入るかも出します。<b>週20時間以上・勤め先が51人以上・学生でない</b>なら、年収が130万円より少なくても勤め先の社会保険に入り、扶養から外れます。</div>';
+    var fullHint = "時間と日数がどちらも正社員の4分の3以上なら、51人以上という人数の条件や、学生かどうかに関係なく入ります（正社員が週40時間・月20日なら、週30時間以上かつ月15日以上）。";
+    var wageNote = r.insurance && r.insurance.basis === "short" ? "2026年10月から月8.8万円の条件はありません。ただし、労働局から最低賃金の減額の特例許可を受けていて、所定内賃金が月8.8万円未満の人は例外で、原則入らず、申し出れば入れます" : "";
+    if (r.insurance && insured) ih = '<div class="note warn">勤め先の社会保険（健康保険' + (age === "70" ? "" : "・厚生年金") + "）: <b>入る</b>（" + r.insurance.reason + "）。年収がいくらでも入ります" + (wageNote ? "（" + wageNote + "）" : "") + "。保険料が引かれる分、手取りは減ります" + (age === "70" ? "（70歳以上は厚生年金には入りません）" : "が、将来の年金が増えます") + "。</div>";
+    else if (r.insurance && r.insurance.unsure) ih = '<div class="note warn">勤め先の社会保険（健康保険・厚生年金）: <b>4分の3未満なら入らない</b>（' + r.insurance.reason + "）。ただし、" + fullHint + "「正社員と比べて」を選ぶと確定します。</div>";
+    else if (r.insurance) ih = '<div class="note ok">勤め先の社会保険（健康保険・厚生年金）: <b>入らない</b>（' + r.insurance.reason + "）。</div>";
+    else ih = '<div class="note warn">週の時間と勤め先の人数（または正社員と比べた働き方）を入れると、勤め先の社会保険に入るかも出します。<b>週20時間以上・勤め先が51人以上・学生でない</b>なら、年収が130万円より少なくても勤め先の社会保険に入り、扶養から外れます。' + fullHint + "</div>";
     $("ins").innerHTML = ih;
     return r;
   }
@@ -326,7 +356,24 @@ footer { margin-top: 28px; color: var(--sub); font-size: 13px; }
     $("hours").value = "20"; $("company").value = "51"; r = set("90", "spouse", "other");
     check($("ins").textContent.indexOf("入る") >= 0 && $("walls").textContent.indexOf("この壁は当てはまりません") >= 0, "20h/51+: insured regardless of income");
     check(r.next === null || r.next.id !== "hifuyo", "insured: 130万 is not shown as next wall");
-    $("hours").value = ""; $("company").value = "";
+    // 当てはまらない壁は赤にせず、越えた数にも入れない
+    r = set("140", "spouse", "other");
+    var hifuyoRow = $("walls").querySelector(".wall.moot");
+    check(r.crossedWalls.length === 2 && $("summary").textContent.indexOf("越えている壁: 2 つ") >= 0 && hifuyoRow && !hifuyoRow.classList.contains("crossed") && $("walls").querySelectorAll(".wall.crossed").length === 2, "insured 140万: moot 130万 not red, not counted (2 crossed)");
+    // 4分の3基準（日本年金機構 FAQ）。50人以下・学生でも入る
+    $("hours").value = "30"; $("company").value = "50"; $("student").checked = true; $("full").value = "1"; r = set("100", "spouse", "other");
+    check(r.insurance.join && $("ins").textContent.indexOf("入る") >= 0 && $("walls").querySelector(".wall.moot") !== null, "3/4 or more: insured even at 50 or fewer and student");
+    $("full").value = ""; $("student").checked = false; r = set("100", "spouse", "other");
+    check(!r.insurance.join && r.insurance.unsure && $("ins").textContent.indexOf("4分の3未満なら入らない") >= 0 && $("ins").textContent.indexOf("週30時間以上かつ月15日以上") >= 0, "30h/50 unknown 3/4: not decided as 'never'");
+    $("full").value = "0"; r = set("100", "spouse", "other");
+    check(!r.insurance.join && !r.insurance.unsure && $("ins").textContent.indexOf("入らない") >= 0, "below 3/4 and 50 or fewer: not insured");
+    $("hours").value = ""; $("company").value = ""; $("full").value = "";
+    // 桁数の上限
+    check(set("1234567890123", "spouse", "other") === null, "13 digits stops");
+    check(set("999999999999万", "spouse", "other") === null, "12 digits + 万 overflow stops");
+    r = set("123456789012", "spouse", "other"); check(r !== null && r.gross === 123456789012, "12 digits ok");
+    $("hours").value = "169"; check(set("100", "spouse", "other") === null, "169 hours stops");
+    $("hours").value = "";
     $("commute").value = "10"; r = set("125", "spouse", "other");
     check(r.walls.filter(function (w) { return w.id === "hifuyo"; })[0].crossed && $("walls").textContent.indexOf("交通費を足した 135万円") >= 0, "commute counted for 130万 only");
     $("commute").value = "";
